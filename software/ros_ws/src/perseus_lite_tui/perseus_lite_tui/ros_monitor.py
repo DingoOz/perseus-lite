@@ -22,10 +22,13 @@ from perseus_lite_tui import topic_stats
 PINNED = (
     '/cmd_vel',
     '/joy_vel',
+    '/human_vel',
+    '/human_nav/command',
     '/odometry/filtered',
     '/diff_drive_base_controller/odom',
     '/joint_states',
     '/scan',
+    '/scan_filtered',
     '/imu/data',
     '/tf',
     '/map',

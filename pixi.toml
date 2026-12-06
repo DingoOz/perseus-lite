@@ -189,6 +189,11 @@ version = "*"
 [dependencies.ros-jazzy-rqt-graph]
 version = "*"
 
+[pypi-dependencies]
+# Human pose + hand-signal recognition (perseus_human_nav, ported from simple_nav_plan_b).
+# Ships prebuilt py3-none-manylinux wheels for both linux-64 and linux-aarch64.
+mediapipe = ">=0.10.20"
+
 # Sensors (drivers)
 # NOTE: rplidar_ros is NOT a conda dependency. RoboStack's ros-jazzy-rplidar-ros
 # is 2.1.0, which predates RPLidar C1 support; the Slamtec ros2-branch driver is
@@ -236,7 +241,7 @@ build-test = { cmd = "colcon build --symlink-install --cmake-args -DCMAKE_BUILD_
 # Full ament lint on demand: colcon test --packages-select <pkg> --ctest-args -L linter
 # perseus_lite_simulation / perseus_lite_missions tests run in the simulation
 # env, perseus_vision's in the machine-learning env (see their tasks).
-test = { cmd = "colcon test --packages-select perseus_lite_hardware perseus_lite perseus_lite_tui perseus_sensors perseus_bt_nodes perseus_autonomy_bridge perseus_input input_devices teleop_diagnostics twist_stamper pcl_to_lsr --return-code-on-test-failure --ctest-args -LE '^(copyright|cpplint|flake8|lint_cmake|uncrustify)$' && colcon test-result --verbose", cwd = "software/ros_ws" }
+test = { cmd = "colcon test --packages-select perseus_lite_hardware perseus_lite perseus_lite_tui perseus_human_nav perseus_mission_planner perseus_sensors perseus_bt_nodes perseus_autonomy_bridge perseus_input input_devices teleop_diagnostics twist_stamper pcl_to_lsr --return-code-on-test-failure --ctest-args -LE '^(copyright|cpplint|flake8|lint_cmake|uncrustify)$' && colcon test-result --verbose", cwd = "software/ros_ws" }
 # software/arm-teleop-direct is a plain CMake project outside the colcon
 # workspace. Build it explicitly so toolchain bumps (eg Boost) can't silently
 # break it (see ERRORS.md). Same RelWithDebInfo/-Werror policy as the workspace.
@@ -245,6 +250,17 @@ build-arm-teleop = "cmake -S software/arm-teleop-direct -B software/arm-teleop-d
 # entries, not the colcon workspace overlay, so source install/setup.bash first.
 bringup = { cmd = "bash -c 'source install/setup.bash && ros2 launch perseus_lite perseus_lite.launch.py'", cwd = "software/ros_ws" }
 bringup-mock = { cmd = "bash -c 'source install/setup.bash && ros2 launch perseus_lite perseus_lite.launch.py use_mock_hardware:=True'", cwd = "software/ros_ws" }
+# Human hand-signal control & safe nearest-human following (Logitech C920)
+download-pose-models = "bash software/ros_ws/src/perseus_human_nav/scripts/download_pose_models.sh"
+human-nav-dryrun = { cmd = "bash -c 'source install/setup.bash && ros2 launch perseus_human_nav human_nav.launch.py mode:=hand_control enable_cmd_vel:=False require_precursor:=False'", cwd = "software/ros_ws" }
+human-nav-hand = { cmd = "bash -c 'source install/setup.bash && ros2 launch perseus_human_nav human_nav.launch.py mode:=hand_control enable_cmd_vel:=True'", cwd = "software/ros_ws" }
+human-nav-follow = { cmd = "bash -c 'source install/setup.bash && ros2 launch perseus_human_nav human_nav.launch.py mode:=follow enable_cmd_vel:=True'", cwd = "software/ros_ws" }
+human-nav = { cmd = "bash -c 'source install/setup.bash && ros2 launch perseus_human_nav human_nav.launch.py mode:=hybrid enable_cmd_vel:=True'", cwd = "software/ros_ws" }
+human-nav-tui = { cmd = "bash -c 'source install/setup.bash && ros2 run perseus_human_nav human_nav_tui'", cwd = "software/ros_ws" }
+# Interactive SLAM mapping, waypoint mission planner, YOLO/human ISR & military AAR
+download-yolo-model = "bash software/ros_ws/src/perseus_mission_planner/scripts/download_yolo_model.sh"
+mission-planner = { cmd = "bash -c 'source install/setup.bash && ros2 launch perseus_mission_planner mission_planner.launch.py'", cwd = "software/ros_ws" }
+recon-mission = { cmd = "bash -c 'source install/setup.bash && ros2 launch perseus_mission_planner recon_mission_stack.launch.py'", cwd = "software/ros_ws" }
 # Mission-control TUI. Console scripts land in lib/<pkg> (not on PATH), so run
 # it via `ros2 run` after sourcing the overlay.
 tui = { cmd = "bash -c 'source install/setup.bash && ros2 run perseus_lite_tui perseus_tui'", cwd = "software/ros_ws" }

@@ -19,6 +19,10 @@ twist_mux:
         topic: /web_vel
         timeout: 0.5
         priority: 80
+      human_nav:
+        topic: /human_vel
+        timeout: 0.5
+        priority: 50
       navigation:
         topic: /cmd_vel_nav_stamped # collision_monitor output
         timeout: 0.5
