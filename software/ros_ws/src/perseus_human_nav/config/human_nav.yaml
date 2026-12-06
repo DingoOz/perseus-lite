@@ -1,0 +1,61 @@
+human_nav_node:
+  ros__parameters:
+    # Logitech C920 webcam settings ('auto' resolves /dev/v4l/by-id/*C920* -> /dev/video0)
+    camera_device: 'auto'
+    image_topic: ''
+    camera_width: 640
+    camera_height: 480
+    camera_fps: 30.0
+    camera_vfov_deg: 49.0
+    use_mjpg: true
+    # ROS topics & safety gating
+    cmd_vel_topic: '/human_vel'
+    base_frame: 'base_link'
+    scan_topic: '/scan_filtered'
+    enable_cmd_vel: false
+    publish_annotated: true
+    show_window: false
+    capture_dir: ''
+    web_stream_enabled: true
+    web_stream_host: '0.0.0.0'
+    web_stream_port: 8085
+    web_stream_jpeg_quality: 80
+    # Command acknowledgement audio (drop OpenRA .wav clips into ~/.cache/perseus_human_nav/sounds/)
+    audio_enabled: true
+    audio_sounds_dir: ''
+    audio_cooldown_sec: 4.0
+    audio_device: 'auto'
+    audio_volume: 0.70
+    # MediaPipe pose & TC 3-21.60 hand-signal settings
+    pose_model_dir: ''
+    max_humans: 3
+    require_precursor: true
+    precursor_hold_sec: 0.6
+    arm_timeout_sec: 6.0
+    known_torso_m: 0.52
+    # Optional terrain segmentation (simple_nav_plan_b CaT / CaSSeD ONNX/OpenVINO exports)
+    terrain_model_dir: ''
+    terrain_backend: 'onnx'
+    terrain_device: 'CPU'
+    terrain_alpha: 0.40
+    # Motion control: 'hand_control', 'follow', or 'hybrid'
+    mode: 'hybrid'
+    hand_linear_speed: 0.25
+    hand_angular_speed: 0.60
+    invert_turn: false
+    # Safe nearest-human following (tuned for indoor rooms)
+    follow_target_distance_m: 1.4
+    follow_min_distance_m: 0.95
+    follow_distance_deadband_m: 0.20
+    follow_center_deadband: 0.08
+    follow_linear_kp: 0.35
+    follow_angular_kp: 1.6
+    follow_max_linear_speed: 0.35
+    follow_max_angular_speed: 0.70
+    target_lost_timeout_sec: 0.8
+    # RPLidar forward-sector obstacle protection (/scan_filtered drops < 0.50m self-body)
+    safety_stop_distance_m: 0.58
+    safety_slow_distance_m: 0.85
+    safety_sector_half_angle_deg: 25.0
+    lidar_timeout_sec: 1.0
+    require_lidar: false

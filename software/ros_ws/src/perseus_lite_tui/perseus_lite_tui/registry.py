@@ -25,6 +25,7 @@ STATE_PUBLISHER = 'robot_state_publisher'
 SLAM = 'slam'  # slam_toolbox / map->odom
 NAV2 = 'nav2'
 JOYSTICK = 'joystick'  # joy_node on /dev/input/js0 publishing /joy_vel
+CAMERA = 'camera'  # Logitech C920 webcam (/dev/video0)
 
 RESOURCE_LABELS = {
     DRIVE: 'drive hardware / controller_manager',
@@ -32,6 +33,7 @@ RESOURCE_LABELS = {
     SLAM: 'SLAM',
     NAV2: 'Nav2',
     JOYSTICK: 'joystick',
+    CAMERA: 'Logitech C920 camera',
 }
 
 

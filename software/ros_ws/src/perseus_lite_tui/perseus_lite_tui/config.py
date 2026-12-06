@@ -8,6 +8,7 @@
 
 from perseus_lite_tui.registry import (
     BOOL,
+    CAMERA,
     DRIVE,
     JOYSTICK,
     NAV2,
@@ -19,6 +20,8 @@ from perseus_lite_tui.registry import (
 )
 
 _MOCK = Option('use_mock_hardware', 'Mock hardware', BOOL, 'False')
+_HUMAN_PRECURSOR = Option('require_precursor', 'Require arming', BOOL, 'True')
+_HUMAN_LIDAR = Option('require_lidar', 'Require lidar', BOOL, 'False')
 
 # Every profile that owns the drive goes through twist_mux, whose output is
 # /cmd_vel (the diff_drive_base_controller input). Some launch files default
@@ -112,6 +115,74 @@ PROFILES = (
         group='Autonomy',
         resources=(SLAM,),
     ),
+    # --- Recon Mission Planner (SLAM map + Waypoints + YOLO ISR + Military AAR)
+    Profile(
+        'recon_mission_stack',
+        'Recon Mission Stack (SLAM+Nav2+Planner)',
+        'perseus_mission_planner',
+        'recon_mission_stack.launch.py',
+        options=(_MOCK,),
+        group='Autonomy',
+        resources=_ROBOT + (SLAM, NAV2, CAMERA),
+        note='All-in-one mapping, waypoint mission planner, YOLO/human ISR & AAR UI on :8086.',
+    ),
+    Profile(
+        'mission_planner',
+        'Mission Planner UI (standalone)',
+        'perseus_mission_planner',
+        'mission_planner.launch.py',
+        group='Autonomy',
+        resources=(CAMERA,),
+        note='Web mission planner + YOLO/human capture + AAR on :8086 (pair with SLAM+Nav2).',
+    ),
+    # --- Human Nav (Logitech C920 hand controls & nearest-human follow) ------
+    Profile(
+        'human_nav_dryrun',
+        'Human Nav: Dry-Run (wheels off)',
+        'perseus_human_nav',
+        'human_nav.launch.py',
+        group='Human Nav',
+        resources=(CAMERA,),
+        fixed_args=(
+            'mode:=hand_control',
+            'enable_cmd_vel:=False',
+            'require_precursor:=False',
+        ),
+        note='Safe vision test; web viewer on :8085, wheels disabled.',
+    ),
+    Profile(
+        'human_nav_hand',
+        'Human Nav: Hand Controls (LIVE)',
+        'perseus_human_nav',
+        'human_nav.launch.py',
+        options=(_HUMAN_PRECURSOR,),
+        group='Human Nav',
+        resources=(CAMERA,),
+        fixed_args=('mode:=hand_control', 'enable_cmd_vel:=True'),
+        note='Publishes /human_vel (twist_mux priority 50) + web viewer on :8085.',
+    ),
+    Profile(
+        'human_nav_follow',
+        'Human Nav: Follow Human (LIVE)',
+        'perseus_human_nav',
+        'human_nav.launch.py',
+        options=(_HUMAN_LIDAR,),
+        group='Human Nav',
+        resources=(CAMERA,),
+        fixed_args=('mode:=follow', 'enable_cmd_vel:=True'),
+        note='Safely follows nearest human (1.4m standoff, lidar stop <0.58m).',
+    ),
+    Profile(
+        'human_nav_hybrid',
+        'Human Nav: Hybrid (LIVE)',
+        'perseus_human_nav',
+        'human_nav.launch.py',
+        options=(_HUMAN_PRECURSOR,),
+        group='Human Nav',
+        resources=(CAMERA,),
+        fixed_args=('mode:=hybrid', 'enable_cmd_vel:=True'),
+        note='Hand controls + FILE/RALLY to follow, HALT/FREEZE to stop.',
+    ),
     # --- Teleop --------------------------------------------------------------
     Profile(
         'input_controller',
@@ -181,6 +252,18 @@ TASKS = (
         note='linux-64 only.',
     ),
     Task('fmt', 'Format (treefmt)', ('pixi', 'run', '-e', 'format', 'fmt')),
+    Task(
+        'download_pose_models',
+        'Download MediaPipe pose models',
+        ('pixi', 'run', '-e', 'default', 'download-pose-models'),
+        group='Human Nav',
+    ),
+    Task(
+        'download_yolo_model',
+        'Download YOLOv8n ONNX model',
+        ('pixi', 'run', '-e', 'default', 'download-yolo-model'),
+        group='Autonomy',
+    ),
     # --- Isaac ROS (docker; Jetson only) -------------------------------------
     Task(
         'isaac_build',

@@ -1,0 +1,58 @@
+mission_planner_node:
+  ros__parameters:
+    # Web UI server (accessible on LAN / tablet browser)
+    web_host: '0.0.0.0'
+    web_port: 8086
+    # Camera source: 'auto' prefers Logitech C920 by-id; set camera_topic to use a ROS Image topic
+    camera_device: 'auto'
+    camera_topic: ''
+    camera_width: 640
+    camera_height: 480
+    camera_fps: 20.0
+    camera_use_mjpg: true
+    enable_camera: true
+    # Lightweight YOLO ONNX detector (run via OpenCV DNN — no PyTorch needed)
+    yolo_model_path: '~/.cache/perseus_mission_planner/models/yolov8n.onnx'
+    yolo_input_size: 640
+    yolo_conf_threshold: 0.45
+    yolo_iou_threshold: 0.45
+    yolo_inference_hz: 4.0
+    # Recon / security items of interest (COCO class names; 'person' always triggers human capture)
+    items_of_interest:
+      - person
+      - backpack
+      - handbag
+      - suitcase
+      - bottle
+      - laptop
+      - cell phone
+      - knife
+      - scissors
+      - bicycle
+      - car
+      - motorcycle
+      - truck
+    # Capture deduplication (avoid flooding disk with identical frames of the same sighting)
+    capture_cooldown_s: 8.0
+    capture_spatial_grid_m: 1.0
+    # Waypoint execution & smart give-up thresholds
+    waypoint_timeout_s: 60.0
+    waypoint_stuck_timeout_s: 18.0
+    waypoint_min_progress_m: 0.12
+    waypoint_max_retries: 1
+    waypoint_goal_tolerance_m: 0.35
+    # Local LLM (Ollama) for formal US military After Action Report generation
+    ollama_url: 'http://localhost:11434'
+    ollama_model: 'qwen3.5:4b'
+    ollama_timeout_s: 180.0
+    auto_generate_aar: true
+    aar_min_capture_confidence: 0.75
+    # Storage paths & military AAR metadata
+    missions_dir: '~/perseus_missions'
+    maps_dir: '~/perseus_maps'
+    unit_designation: 'PERSEUS-LITE UGV RECON ELEMENT'
+    classification_banner: 'UNCLASSIFIED // FOR TRAINING / EXERCISE USE'
+    area_of_operations: 'LOCAL TEST RANGE'
+    # Web teleop limits (published to /web_vel -> twist_mux priority 80)
+    teleop_max_linear_mps: 0.45
+    teleop_max_angular_rps: 0.90

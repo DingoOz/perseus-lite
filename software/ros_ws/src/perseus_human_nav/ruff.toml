@@ -1,0 +1,3 @@
+# Keep ruff format aligned with ament_flake8's flake8-quotes single-quote rule.
+[format]
+quote-style = "single"
